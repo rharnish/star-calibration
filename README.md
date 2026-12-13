@@ -18,6 +18,10 @@ Locating smoke by triangulating between cameras asks for more, bearings to a fra
 degree and a lens model, and this measures both from frames the cameras already record. The
 same method applies to any fixed camera that sees a patch of night sky.
 
+For an introduction without the code, read [*Calibrating HPWREN Cameras Using the Position of
+the Stars*](https://www.hpwren.ucsd.edu/news/20261114/index.html), published by HPWREN on
+14 November 2026.
+
 ## What it found on HPWREN
 
 From 50 nights between 2026-07-03 and 2026-11-21, on frames from HPWREN's public CDN
@@ -49,11 +53,12 @@ to a third of a pixel.
    frame. On HPWREN this runs twice: once with big blobs allowed, in the top third of the
    frame, so the brightest stars find a first pose; then with the usual small blobs over all
    the sky above the camera's skyline, which a terrain model (`terrain.py`) places through
-   that pose. The second pass's tracks are the ones solved. Keep what persists and moves: hot pixels and lens artefacts stay put, stars drift at
-   the sidereal rate. The monochrome (NIR) units get a noise-scaled detector and a
-   constant-velocity linker. Then `clean` takes out what isn't one star: it splits tracks
-   the linker handed from one star to another, and drops cloud texture that wanders instead
-   of drifting and the burned-in banner's clock digits.
+   that pose. The second pass's tracks are the ones solved. Keep what persists and moves:
+   hot pixels and lens artefacts stay put, stars drift at the sidereal rate. The monochrome
+   (NIR) units get a noise-scaled detector and a constant-velocity linker. Then `clean`
+   takes out what isn't one star: it splits tracks the linker handed from one star to
+   another, and drops cloud texture that wanders instead of drifting and the burned-in
+   banner's clock digits.
 2. **Pole** (`pole.py`). For a star at direction *d*, *ḋ = ω (p × d)*, which is linear in the
    celestial pole *p*. One least-squares solve over all trails gives the pole in camera
    coordinates, with no catalog and no search. Its length measures the lens scale.
@@ -101,15 +106,13 @@ against landmarks in a daytime frame.
 [`examples/hpwren_track_cleaning.ipynb`](examples/hpwren_track_cleaning.ipynb) is a hard night:
 most of the linked tracks are lit cloud, and the solve only succeeds once `tracks.clean` takes
 them out.
-[`examples/hpwren_article/`](examples/hpwren_article/README.md) is the source of the article
-[*Calibrating HPWREN Cameras Using the Position of the Stars*](https://www.hpwren.ucsd.edu/news/20261114/index.html),
-published by HPWREN on 14 November 2026: a notebook that draws its figures and checks its
-numbers.
+[`examples/hpwren_article/`](examples/hpwren_article/README.md) is the source of that HPWREN
+article: a notebook that draws its figures and checks its numbers.
 
 **On HPWREN,** see [`src/star_calibration/hpwren/`](src/star_calibration/hpwren/README.md):
 
 ```sh
-python -m star_calibration.hpwren.calibrate fetch 20260911 hp-s-mobo-c vo-n-mobo-c
+python -m star_calibration.hpwren.calibrate fetch 20260912 lp-n-mobo-c sm-w-mobo-c
 python -m star_calibration.hpwren.calibrate solve
 python -m star_calibration.hpwren.calibrate agree
 ```
