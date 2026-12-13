@@ -3,7 +3,9 @@
 This folder applies the library to [HPWREN](https://www.hpwren.ucsd.edu/)'s camera network.
 It carries the published camera table, fetches night frames from HPWREN's public CDN, and
 solves each camera's pose into a ledger. It uses only the library's public API, so it is also
-a worked example for any other fixed-camera network.
+a worked example for any other fixed-camera network. HPWREN's article
+[*Calibrating HPWREN Cameras Using the Position of the Stars*](https://www.hpwren.ucsd.edu/news/20261114/index.html)
+explains the method and its results on the network without code.
 
 ## Calibrate a camera
 
@@ -11,7 +13,7 @@ a worked example for any other fixed-camera network.
 pip install -e ".[hpwren,opencv]"   # from the repository root; drop opencv if you have a cv2 build
 
 # 1. Frames: the first 90 minutes after local midnight (Q1), about one frame a minute
-python -m star_calibration.hpwren.calibrate fetch 20260911 hp-s-mobo-c vo-n-mobo-c
+python -m star_calibration.hpwren.calibrate fetch 20260912 lp-n-mobo-c sm-w-mobo-c
 
 # 2. Tracks, a pose and an overlay for every fetched block (cached; a re-run skips what's done).
 #    The tracks come from two passes: big blobs for a first pose, then the sky above the
@@ -20,7 +22,7 @@ python -m star_calibration.hpwren.calibrate fetch 20260911 hp-s-mobo-c vo-n-mobo
 python -m star_calibration.hpwren.calibrate solve
 
 # 3. Is it right? A second night of the same camera should land on the same pose
-python -m star_calibration.hpwren.calibrate fetch 20260912 hp-s-mobo-c vo-n-mobo-c
+python -m star_calibration.hpwren.calibrate fetch 20260913 lp-n-mobo-c sm-w-mobo-c
 python -m star_calibration.hpwren.calibrate solve
 python -m star_calibration.hpwren.calibrate agree
 
@@ -33,12 +35,12 @@ python -m star_calibration.hpwren.calibrate ledger
 ```
 
 A solved block gives its pose relative to the published table. The two cameras above, on
-2026-09-11, as they stand in the shipped ledger:
+2026-09-12, as they stand in the shipped ledger:
 
 | block | stars | median | d_az | d_pitch | d_roll | k_ratio |
 |---|---|---|---|---|---|---|
-| hpwren_20260911_Q1_hp-s-mobo-c | 20 | 0.89 px | +1.75° | +0.43° | −0.47° | 0.888 |
-| hpwren_20260911_Q1_vo-n-mobo-c | 20 | 0.89 px | +12.00° | +0.39° | −0.38° | 0.890 |
+| hpwren_20260912_Q1_lp-n-mobo-c | 20 | 0.81 px | −0.39° | +0.16° | −0.05° | 0.886 |
+| hpwren_20260912_Q1_sm-w-mobo-c | 38 | 0.84 px | −0.47° | +0.22° | −1.05° | 0.885 |
 
 `d_az`, `d_pitch` and `d_roll` are the measured pose as corrections to the published one, in
 degrees (`d_az` positive is clockwise). `k_ratio` is the lens scale as a fraction of the
